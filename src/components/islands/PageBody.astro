@@ -4,6 +4,7 @@ import { tinaField } from '@tinacms/astro/tina-field';
 import type { CmsPage } from '../../lib/data';
 import { listPeople, listPublications } from '../../lib/data';
 import PublicationArchive from '../PublicationArchive.astro';
+import Header from '../Header.astro';
 
 interface Props { data?: CmsPage | null }
 const { data } = Astro.props;
@@ -15,7 +16,7 @@ function isPresent<T>(value: T | null | undefined): value is T { return value !=
 ---
 {data?.pageType === 'homepage' ? (
 	<div class="liu-home">
-		<header class="liu-home__topbar"><div class="liu-home__wrap"><a class="liu-home__wordmark" href="#top">Peng (Peter) Liu</a><nav aria-label="Sections"><a href="#about">About</a><a href="#research">Research</a><a href="#teaching">Teaching</a><a href="#contact">Contact</a><a href="/publications">Publications</a><a href="/zh">中文</a></nav></div></header>
+		<Header />
 		<main>
 			<section class="liu-home__hero" id="top"><div class="liu-home__wrap"><img class="liu-home__portrait" src="/peter.jpg" alt="Peng (Peter) Liu" /><div><h1>Peng (Peter) Liu</h1><p class="liu-home__role">Professor of Real Estate and Finance</p><p class="liu-home__unit">Singapore Tourism Board Distinguished Professor in Asian Hospitality Management<br />Nolan School of Hotel Administration · Cornell SC Johnson College of Business</p><div class="liu-home__actions"><a class="liu-home__button liu-home__button--primary" href="https://apps.business.cornell.edu/faculty-research/faculty/vita/pl333">Curriculum vitae</a><a class="liu-home__button" href="mailto:pl333@cornell.edu">pl333@cornell.edu</a><a class="liu-home__button" href="https://business.cornell.edu/profiles/pl333/">Cornell profile</a></div></div></div></section>
 			<section class="liu-home__section" id="about"><div class="liu-home__wrap liu-home__intro"><div><h2>About</h2><p data-tina-field={tinaField(data, 'researchSummary')}>Peng (Peter) Liu is Professor of Real Estate and Finance at Cornell’s Nolan School of Hotel Administration and an inaugural faculty member of the Rubacha Department of Real Estate. {data.researchSummary}</p><p>He directs the Cornell–Peking University MMH/MBA dual degree and serves as Faculty Research Director of the Cornell SC Johnson Center for Real Estate and Finance. His work focuses on how financial markets value and finance real assets.</p><ul class="liu-home__interests"><li>Real estate finance</li><li>REITs</li><li>Hotel asset markets</li><li>CMBS &amp; securitization</li><li>Commodities</li><li>Applied econometrics</li></ul></div><aside class="liu-home__news" aria-labelledby="home-news"><h3 id="home-news">News</h3><ol><li><time>Spr 2026</time><span>Teaching HADM 6200, Principles of Real Estate.</span></li><li><time>Jul 2025</time><span>Named Faculty Research Director, Center for Real Estate and Finance.</span></li><li><time>Jul 2025</time><span>Appointed Deputy Area Chair, Applied Economics and Policy.</span></li><li><time>2025</time><span>Second edition of <em>Hospitality Financial Management and Contextualized Decision Making</em> published.</span></li></ol></aside></div></section>

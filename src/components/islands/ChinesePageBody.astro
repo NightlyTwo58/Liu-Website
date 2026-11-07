@@ -2,6 +2,7 @@
 import type { CmsPage } from '../../lib/data';
 import { listPeople, listPublications } from '../../lib/data';
 import PublicationArchive from '../PublicationArchive.astro';
+import Header from '../Header.astro';
 interface Props { data?: CmsPage | null }
 const { data } = Astro.props;
 const people = data?._sys.filename === 'people' ? await listPeople() : [];
@@ -55,7 +56,7 @@ const page = copy[slug];
 const home = slug === 'home';
 ---
 {data && (home ? <div class="liu-home zh-home">
- <header class="liu-home__topbar"><div class="liu-home__wrap"><a class="liu-home__wordmark" href="/zh">Peng (Peter) Liu</a><nav aria-label="主导航"><a href="#about">关于</a><a href="#research">研究</a><a href="#teaching">教学</a><a href="#contact">联系</a><a href="/zh/publications">学术成果</a><a href="/">English</a></nav></div></header>
+ <Header />
  <main>
   <section class="liu-home__hero" id="top"><div class="liu-home__wrap"><img class="liu-home__portrait" src="/peter.jpg" alt="Peng (Peter) Liu" /><div><h1>Peng (Peter) Liu</h1><p class="liu-home__role">房地产与金融学正教授</p><p class="liu-home__unit">新加坡旅游局亚洲酒店管理杰出教授<br />诺兰酒店管理学院 · 康奈尔大学约翰逊商学院</p><div class="liu-home__actions"><a class="liu-home__button liu-home__button--primary" href="https://apps.business.cornell.edu/faculty-research/faculty/vita/pl333">个人简历</a><a class="liu-home__button" href="mailto:pl333@cornell.edu">pl333@cornell.edu</a><a class="liu-home__button" href="https://business.cornell.edu/profiles/pl333/">康奈尔个人主页</a></div></div></div></section>
   <section class="liu-home__section" id="about"><div class="liu-home__wrap liu-home__intro"><div><h2>关于</h2><p>Peng (Peter) Liu 是康奈尔大学诺兰酒店管理学院房地产与金融学教授，也是 Rubacha 房地产系创系教师。他的研究关注金融市场如何影响实体经济决策，尤其关注实体资产的估值、融资与资本配置。</p><p>他负责康奈尔大学与北京大学 MMH/MBA 双学位项目，并担任康奈尔房地产与金融中心研究主任。</p><ul class="liu-home__interests"><li>房地产金融</li><li>REITs</li><li>酒店资产市场</li><li>CMBS 与证券化</li><li>大宗商品</li><li>应用计量经济学</li></ul></div><aside class="liu-home__news"><h3>近期动态</h3><ol><li><time>2026 春</time><span>教授 HADM 6200《房地产原理》。</span></li><li><time>2025 年 7 月</time><span>出任房地产与金融中心研究主任。</span></li><li><time>2025 年</time><span>《酒店财务管理与情境化决策》第二版出版。</span></li></ol></aside></div></section>

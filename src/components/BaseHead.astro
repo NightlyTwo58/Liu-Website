@@ -13,6 +13,46 @@ interface Props {
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 const { title, description, image = '/peter.jpg' } = Astro.props;
+const publicSite = Astro.site?.hostname && Astro.site.hostname !== 'localhost' ? Astro.site : undefined;
+const profileUrl = 'https://business.cornell.edu/profiles/pl333/';
+const structuredData = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'Person',
+			'@id': `${profileUrl}#person`,
+			name: 'Peng (Peter) Liu',
+			alternateName: ['Peng Liu', 'Peter Liu'],
+			jobTitle: 'Professor of Real Estate and Finance',
+			email: 'mailto:pl333@cornell.edu',
+			image: publicSite ? new URL('/peter.jpg', publicSite).href : undefined,
+			url: publicSite ? new URL('/', publicSite).href : profileUrl,
+			affiliation: {
+				'@type': 'CollegeOrUniversity',
+				name: 'Cornell University',
+				url: 'https://www.cornell.edu/',
+			},
+			worksFor: {
+				'@type': 'Organization',
+				name: 'Cornell SC Johnson College of Business',
+				url: 'https://business.cornell.edu/',
+			},
+			knowsAbout: ['real estate finance', 'commercial real estate', 'REITs', 'securitization', 'hospitality finance', 'commodity pricing'],
+			sameAs: [
+				profileUrl,
+				'https://scholar.google.com/citations?user=v1zHGQEAAAAJ&hl=en',
+				'https://ecommons.cornell.edu/browse/author?value=Liu%2C%20Peng',
+			],
+		},
+		...(publicSite ? [{
+			'@type': 'WebSite',
+			'@id': `${publicSite.href}#website`,
+			url: publicSite.href,
+			name: 'Peng (Peter) Liu | Cornell University',
+			publisher: { '@id': `${profileUrl}#person` },
+		}] : []),
+	],
+};
 ---
 
 <script is:inline>
@@ -52,20 +92,24 @@ const { title, description, image = '/peter.jpg' } = Astro.props;
 <title>{title}</title>
 <meta name="title" content={title} />
 <meta name="description" content={description} />
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={new URL(image, Astro.url)} />
 
 <!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={new URL(image, Astro.url)} />
+
+<!-- Helps search engines connect name variants, Cornell affiliation, and scholarly profiles. -->
+<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
 <!-- TinaCMS visual editing is wired by the tina() integration in astro.config.mjs; its middleware only touches edit-mode responses, so there's nothing to add here. -->
 

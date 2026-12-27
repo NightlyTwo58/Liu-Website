@@ -1,4 +1,5 @@
 ---
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import type { CmsPublication } from '../lib/data';
 
 interface Props {
@@ -12,7 +13,45 @@ const years = [...new Set(publications.map((publication) => publication.year ?? 
 	.sort((a, b) => b - a);
 const yearNavigationLabel = isZh ? '按年份浏览论文' : 'Browse publications by year';
 const otherYearLabel = isZh ? '其他' : 'Other';
-const languagePrefix = isZh ? '/zh' : '';
+
+function getCitation(publication: CmsPublication) {
+	const citation = publication.citation?.trim();
+	if (!citation || !publication.doi || citation.includes(publication.doi)) return citation;
+	return `${citation.replace(/[.\s]+$/, '')}. https://doi.org/${publication.doi}`;
+}
+
+function citationParts(citation: string, publication: CmsPublication) {
+	const journal = publication.journal && citation.includes(`The ${publication.journal}`)
+		? `The ${publication.journal}`
+		: publication.journal;
+	if (journal) {
+		const index = citation.indexOf(journal);
+		if (index >= 0) {
+			const before = citation.slice(0, index);
+			const after = citation.slice(index + journal.length);
+			const volume = after.match(/^(,\s*)(\d+)(\([^)]*\))?/);
+			return [
+				{ text: before, italic: false },
+				{ text: journal, italic: true },
+				...(volume ? [
+					{ text: volume[1], italic: false },
+					{ text: volume[2], italic: true },
+					{ text: volume[3] ?? '', italic: false },
+					{ text: after.slice(volume[0].length), italic: false },
+				] : [{ text: after, italic: false }]),
+			];
+		}
+	}
+	if (publication.category === 'Book or chapter') {
+		const index = citation.indexOf(publication.title ?? '');
+		if (index >= 0 && publication.title) return [
+			{ text: citation.slice(0, index), italic: false },
+			{ text: publication.title, italic: true },
+			{ text: citation.slice(index + publication.title.length), italic: false },
+		];
+	}
+	return [{ text: citation, italic: false }];
+}
 ---
 <div class="archive-layout">
 	<nav class="archive-years" aria-label={yearNavigationLabel}>
@@ -22,11 +61,53 @@ const languagePrefix = isZh ? '/zh' : '';
 		{years.map((year) => <section class="archive-year-group" id={'year-' + year} aria-labelledby={'heading-' + year}>
 			<h2 id={'heading-' + year}>{year || otherYearLabel}</h2>
 			<ol class="archive-list">
-				{publications.filter((publication) => (publication.year ?? 0) === year).map((publication) => <li class="archive-item">
-					<h3><a href={languagePrefix + '/publications/' + publication._sys.filename}>{publication.title}</a></h3>
-					<p class="archive-meta">{[publication.authors, publication.journal, publication.status].filter(Boolean).join(' · ')}</p>
-				</li>)}
+				{publications.filter((publication) => (publication.year ?? 0) === year).map((publication) => {
+					const citation = getCitation(publication);
+					return <li class="archive-item">
+					<details class="publication-detail">
+						<summary>
+							<span class="publication-title">{publication.title}</span>
+							{citation && <button class="copy-citation" type="button" data-citation={citation} data-copy-label={isZh ? `复制《${publication.title}》的引文` : `Copy citation for ${publication.title}`} data-copied-label={isZh ? '已复制引文' : 'Citation copied'} aria-label={isZh ? `复制《${publication.title}》的引文` : `Copy citation for ${publication.title}`} title={isZh ? '复制引文' : 'Copy citation'}><img src="/copy.svg" alt="" width="16" height="16" /></button>}
+						</summary>
+						<p class="archive-meta">{[publication.authors, publication.journal].filter(Boolean).join(' · ')}</p>
+						{citation && <p class="publication-citation">{citationParts(citation, publication).map((part) => part.italic ? <em>{part.text}</em> : part.text)}</p>}
+						{publication.abstract && <div class="publication-abstract"><TinaMarkdown content={publication.abstract} /></div>}
+						{(publication.doi || publication.paperUrl || publication.pdfUrl) && <div class="publication-links">
+							{publication.doi && <a href={`https://doi.org/${publication.doi}`}>DOI</a>}
+							{publication.paperUrl && <a href={publication.paperUrl}>{isZh ? '论文' : 'Paper'}</a>}
+							{publication.pdfUrl && <a href={publication.pdfUrl}>PDF</a>}
+						</div>}
+					</details>
+				</li>;
+				})}
 			</ol>
 		</section>)}
 	</div>
 </div>
+
+<script>
+	document.addEventListener('click', async (event) => {
+		const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.copy-citation');
+		if (!button) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const citation = button.dataset.citation;
+		if (!citation) return;
+		try {
+			await navigator.clipboard.writeText(citation);
+			button.setAttribute('aria-label', button.dataset.copiedLabel ?? 'Citation copied');
+			button.title = button.dataset.copiedLabel ?? 'Citation copied';
+			window.setTimeout(() => {
+				button.setAttribute('aria-label', button.dataset.copyLabel ?? 'Copy citation');
+				button.title = button.dataset.copyLabel ?? 'Copy citation';
+			}, 1400);
+		} catch {
+			button.setAttribute('aria-label', 'Copy failed');
+			button.title = 'Copy failed';
+			window.setTimeout(() => {
+				button.setAttribute('aria-label', button.dataset.copyLabel ?? 'Copy citation');
+				button.title = button.dataset.copyLabel ?? 'Copy citation';
+			}, 1400);
+		}
+	});
+</script>
